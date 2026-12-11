@@ -55,7 +55,7 @@ func New(ctx context.Context, config *Config) (*Handler, error) {
 		server:        server,
 		policyManager: deps.Policy,
 	}
-	if muxConfig != nil {
+	if config.Multiplex != nil {
 		dialer, ok := session.FullHandlerFromContext(ctx).(internet.Dialer)
 		if !ok {
 			return nil, errors.New("VMess multiplex requires an outbound dialer")

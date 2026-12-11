@@ -14,6 +14,18 @@ import (
 	"github.com/xtls/xray-core/proxy/vless"
 )
 
+func TestXDrivePoolLimits(t *testing.T) {
+	client := NewClient(t.Context(), &vless.Multiplex{
+		XudpMaxInnerConns: 1, MaxReuseTimes: 4, XudpMaxReuseTimes: 8,
+	}, "xdrive", nil)
+	want := ClientStrategy{MaxInnerConns: 128, MaxReuseTimes: 65535}
+	for _, pool := range []*Pool{client.tcp, client.udp} {
+		if pool == nil || pool.strategy != want {
+			t.Fatalf("expected both xdrive pools to use %+v", want)
+		}
+	}
+}
+
 func TestClientUDP443Policy(t *testing.T) {
 	ctx := session.ContextWithOutbounds(t.Context(), []*session.Outbound{{
 		Target: net.UDPDestination(net.LocalHostIP, 443),
