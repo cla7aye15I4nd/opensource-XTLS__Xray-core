@@ -33,7 +33,7 @@ func TestClientUDP443Policy(t *testing.T) {
 	for _, policy := range []string{"reject", "skip"} {
 		t.Run(policy, func(t *testing.T) {
 			opened := false
-			client := NewClient(ctx, &vless.Multiplex{Concurrency: 1, XudpProxyUDP443: policy}, "", func(context.Context) (context.Context, *buf.Link, error) {
+			client := NewClient(ctx, &vless.Multiplex{MaxInnerConns: 1, XudpProxyUDP443: policy}, "", func(context.Context) (context.Context, *buf.Link, error) {
 				opened = true
 				return nil, nil, context.Canceled
 			})
@@ -98,7 +98,7 @@ func TestClientWorkerClose(t *testing.T) {
 	links := []*buf.Link{{Reader: r1, Writer: w1}, {Reader: r2, Writer: w2}}
 	owner, stop := context.WithCancel(context.Background())
 	defer stop()
-	pool := NewPool(owner, ClientStrategy{MaxConcurrency: 4, MaxConnection: 4}, func(ctx context.Context) (context.Context, *buf.Link, error) {
+	pool := NewPool(owner, ClientStrategy{MaxInnerConns: 4, MaxReuseTimes: 4}, func(ctx context.Context) (context.Context, *buf.Link, error) {
 		if len(links) == 0 {
 			return nil, nil, errors.New("unexpected opening")
 		}

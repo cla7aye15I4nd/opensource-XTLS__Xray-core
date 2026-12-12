@@ -121,7 +121,7 @@ func New(ctx context.Context, config *Config) (*Handler, error) {
 		if settings, ok := session.StreamSettingsFromContext(ctx).(*internet.MemoryStreamConfig); ok {
 			network = settings.ProtocolName
 		}
-		handler.multiplex = multiplex.NewClient(handler.ctx, muxConfig, network,
+		handler.multiplex = multiplex.NewClient(handler.ctx, config.Multiplex, network,
 			func(ctx context.Context) (context.Context, *buf.Link, error) {
 				return handler.process(ctx, nil, dialer, protocol.RequestCommandMux)
 			})
